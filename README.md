@@ -18,7 +18,7 @@
 
 </div>
 
-![MDM 主界面](docs/img/hero.png)
+![MDM 主界面](docs/img/hero.jpg)
 
 ---
 
@@ -175,11 +175,11 @@ for delay in [700u64, 1600] {
 
 | 设置页 | 新建下载 |
 | --- | --- |
-| ![设置](docs/img/settings.png) | ![新建下载](docs/img/modal.png) |
+| ![设置](docs/img/settings.jpg) | ![新建下载](docs/img/modal.jpg) |
 
 空队列（125% 缩放下布局无错位）：
 
-![空队列](docs/img/empty.png)
+![空队列](docs/img/empty.jpg)
 
 ---
 
