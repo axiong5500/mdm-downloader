@@ -73,29 +73,15 @@ MDM 就是这个叙事的一个具体样本，且刻意把三件事做到"能看
 
 ```mermaid
 flowchart LR
-    subgraph UI["WebView2 · 原生 HTML/CSS/JS"]
-        A1["任务列表<br/>250ms 事件流"]
-        A2["Liquid Glass<br/>backdrop-filter 合成层"]
-    end
-
-    subgraph CORE["Rust · Tauri 2 · Tokio"]
-        B1["commands.rs<br/>IPC 命令面"]
-        B2["Scheduler<br/>并发闸门 + 状态机"]
-        B3["Seg Engine<br/>tokio::spawn × N"]
-        B4["Probe<br/>Range: bytes=0-0"]
-        B5["Store<br/>tasks.json 原子写"]
-        B6["Bridge<br/>127.0.0.1:17800"]
-        B7["Scraper<br/>HTML → 候选链接"]
-    end
-
-    EXT["Chrome / Edge<br/>MV3 扩展"] -->|"GET /add"| B6
-    A1 <-->|"invoke / emit"| B1
-    B1 --> B2 --> B3
-    B3 --> B4
-    B3 --> B5
-    B1 --> B7
-    B6 --> B2
-    B3 -->|"seek_write(offset)"| FILE[("目标文件<br/>无临时分片")]
+    EXT["Chrome / Edge MV3 扩展"] -->|"GET /add"| BR["Bridge 127.0.0.1:17800"]
+    UI["WebView2 前端<br/>250ms 任务事件流"] <-->|"invoke / emit"| CMD["commands.rs"]
+    CMD --> SCH["Scheduler<br/>并发闸门 + 状态机"]
+    SCH --> SEG["Seg Engine<br/>tokio::spawn × N"]
+    SEG --> PROBE["Probe<br/>Range bytes=0-0"]
+    SEG --> STORE["Store<br/>tasks.json 原子写"]
+    SEG -->|"seek_write(offset)"| FILE[("目标文件<br/>无临时分片")]
+    CMD --> SCR["Scraper<br/>HTML 链接抽取"]
+    BR --> SCH
 ```
 
 目录结构：
