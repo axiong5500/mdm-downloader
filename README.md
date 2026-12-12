@@ -4,7 +4,7 @@
 
 **Rust 内核 · 字节级分片 · iOS 27 Liquid Glass 皮肤的多线程下载器**
 
-一个 10.4 MB 的单文件桌面应用：把大文件切成 N 段并发拉取、断了能接上、浏览器点下载自动接管，
+一个 10.4 MB 的桌面应用（解压即用）：把大文件切成 N 段并发拉取、断了能接上、浏览器点下载自动接管，
 界面是 2026 年最贵的那种玻璃 —— 不是贴图，是真实的 `backdrop-filter` 实时模糊合成。
 
 [![Rust](https://img.shields.io/badge/Rust-2021%20edition-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
@@ -63,7 +63,7 @@ MDM 就是这个叙事的一个具体样本，且刻意把三件事做到"能看
 | 951 MB 大包，跑到 1.5 MB 时强制 `kill` | 重启后各分片从自己的偏移续传，**无重下、无损坏**，一路跑到 24 MB 后手动停 |
 | 不支持 Range 的站点 | 自动降级单流，不卡死 |
 | 浏览器接管 | 扩展拦下下载 → `POST /add` → 队列里出现 `source: browser` 任务 |
-| 冷启动 | 空队列到可交互 < 1 s，常驻内存 ≈ 一个浏览器的零头（10.4 MB 单文件，无运行时） |
+| 冷启动 | 空队列到可交互 < 1 s，常驻内存 ≈ 一个浏览器的零头（10.4 MB 主程序 + 160 KB WebView2Loader.dll，无运行时） |
 
 > 说明：吞吐取决于源站带宽与延迟，分段数量不是越多越好 —— 单连接被限速在 2 MB/s 的站，切 32 段确实能逼近总带宽；但延迟高的站切太碎反而被握手开销吃掉，MDM 的默认 8 段是折中值。
 
@@ -200,7 +200,7 @@ curl "http://127.0.0.1:17800/ping"   # {"app":"mdm","version":"0.1.0"}
 
 ## 快速开始
 
-**运行**：双击 `mdm.exe`（Windows 10/11 x64，依赖系统 WebView2，Win11 自带）。
+**运行**：从 [Releases](https://github.com/axiong5500/mdm-downloader/releases/latest) 下载 `mdm-0.1.0-windows-x64.zip`，解压后双击 `mdm.exe`（Windows 10/11 x64，依赖系统 WebView2，Win11 自带）。`WebView2Loader.dll` 必须和 exe 放在同一目录 —— GNU 工具链构建的产物是动态链接加载器的，MSVC 构建可静态链接掉这一个文件。
 
 **从源码构建**：需要 Rust 1.77+ 与一个 C 链接器。
 
