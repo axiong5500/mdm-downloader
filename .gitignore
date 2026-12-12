@@ -1,0 +1,18 @@
+# build output
+/src-tauri/target/
+/target/
+
+# local dev artifacts
+.preview/
+.tools/
+*.log
+*.pdb
+
+# editor / os
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.tmp
+# tauri generated
+/src-tauri/gen/schemas/

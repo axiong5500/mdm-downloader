@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MDM</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="shell">
+  <!-- 背景光晕层 -->
+  <div class="bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="blob b4"></div>
+    <div class="noise"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- 标题栏 -->
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v11" /><path d="m7 10 5 5 5-5" /><path d="M4 19h16" />
+        </svg>
+      </div>
+      <div class="brand-text" data-tauri-drag-region>
+        <span class="brand-name">MDM</span>
+        <span class="brand-sub">多线程 · 断点续传</span>
+      </div>
+    </div>
+
+    <div class="tb-search">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="text" placeholder="搜索任务…" autocomplete="off" />
+    </div>
+
+    <div class="tb-right">
+      <button class="tb-btn" id="btn-min" title="最小化">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="tb-btn" id="btn-max" title="最大化">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+      <button class="tb-btn danger" id="btn-close" title="关闭">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 侧边导航 -->
+    <nav class="rail">
+      <button class="rail-item active" data-view="downloads">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>下载</span>
+      </button>
+      <button class="rail-item" data-view="scrape">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/><path d="M8 11h6M11 8v6"/></svg>
+        <span>抓取</span>
+      </button>
+      <button class="rail-item" data-view="settings">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>
+        <span>设置</span>
+      </button>
+      <div class="rail-grow"></div>
+      <div class="rail-stat">
+        <span class="rail-stat-num" id="rail-active">0</span>
+        <span class="rail-stat-label">进行中</span>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- 指标条 -->
+      <section class="stats">
+        <div class="stat glass">
+          <div class="stat-top"><span class="stat-label">实时总速度</span><span class="stat-pill" id="pill-concurrency">0 / 3 并发</span></div>
+          <div class="stat-value" id="stat-speed">0 B/s</div>
+          <div class="spark" id="spark"></div>
+        </div>
+        <div class="stat glass">
+          <div class="stat-top"><span class="stat-label">任务进度</span></div>
+          <div class="stat-value" id="stat-active">0</div>
+          <div class="stat-sub" id="stat-active-sub">当前无下载任务</div>
+        </div>
+        <div class="stat glass">
+          <div class="stat-top"><span class="stat-label">本机流量</span></div>
+          <div class="stat-value" id="stat-total">0 B</div>
+          <div class="stat-sub" id="stat-total-sub">累计完成 0 个任务</div>
+        </div>
+      </section>
+
+      <!-- 下载列表 -->
+      <section class="view" id="view-downloads">
+        <div class="view-head">
+          <div class="view-title">
+            <h2>下载队列</h2>
+            <span class="muted" id="queue-hint">等待任务…</span>
+          </div>
+          <div class="view-actions">
+            <div class="seg-control" id="filter-tabs">
+              <button class="seg-item active" data-filter="all">全部</button>
+              <button class="seg-item" data-filter="active">下载中</button>
+              <button class="seg-item" data-filter="done">已完成</button>
+            </div>
+            <button class="btn btn-primary" id="btn-add">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              新建下载
+            </button>
+          </div>
+        </div>
+
+        <div class="list" id="task-list"></div>
+
+        <div class="empty" id="empty-state">
+          <div class="empty-orb">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+          </div>
+          <h3>还没有下载任务</h3>
+          <p>粘贴一个链接开始，或者装上浏览器扩展，让 MDM 接管所有下载</p>
+          <button class="btn btn-ghost" id="btn-add-empty">+ 新建下载</button>
+        </div>
+      </section>
+
+      <!-- 站点抓取 -->
+      <section class="view hidden" id="view-scrape">
+        <div class="view-head">
+          <div class="view-title">
+            <h2>站点抓取</h2>
+            <span class="muted">解析页面内全部可下载资源，批量入队</span>
+          </div>
+        </div>
+
+        <div class="glass panel scrape-form">
+          <div class="field-row">
+            <div class="field grow">
+              <label>页面地址</label>
+              <input id="scrape-url" type="text" placeholder="https://example.com/list" spellcheck="false" />
+            </div>
+            <div class="field" style="width:200px">
+              <label>扩展名过滤</label>
+              <input id="scrape-filter" type="text" placeholder="mp4,zip,pdf（留空=全部）" spellcheck="false" />
+            </div>
+            <button class="btn btn-primary" id="btn-scrape">开始抓取</button>
+          </div>
+        </div>
+
+        <div class="scrape-bar hidden" id="scrape-bar">
+          <span id="scrape-count">0 个资源</span>
+          <div class="grow"></div>
+          <button class="btn btn-ghost sm" id="scrape-check-all">全选</button>
+          <button class="btn btn-primary sm" id="btn-scrape-add">加入队列</button>
+        </div>
+
+        <div class="list scrape-list" id="scrape-list"></div>
+        <div class="empty" id="scrape-empty">
+          <div class="empty-orb small">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          </div>
+          <h3>抓取结果会出现在这里</h3>
+          <p>输入一个页面地址，MDM 会挑出里面的视频、音频、压缩包和图片</p>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="view hidden" id="view-settings">
+        <div class="view-head">
+          <div class="view-title">
+            <h2>设置</h2>
+            <span class="muted">改动即时生效</span>
+          </div>
+          <button class="btn btn-primary" id="btn-save-settings">保存设置</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="glass panel">
+            <h4>下载引擎</h4>
+            <div class="field">
+              <label>默认保存目录</label>
+              <div class="input-btn">
+                <input id="set-dir" type="text" spellcheck="false" />
+                <button class="btn btn-ghost sm" id="btn-pick-dir">选择</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>同时下载任务数 <b id="val-concurrent">3</b></label>
+              <input id="set-concurrent" type="range" min="1" max="10" step="1" />
+            </div>
+            <div class="field">
+              <label>单任务分片数（线程） <b id="val-segments">8</b></label>
+              <input id="set-segments" type="range" min="1" max="32" step="1" />
+            </div>
+            <div class="field">
+              <label>全局限速 <b id="val-limit">不限</b></label>
+              <input id="set-limit" type="range" min="0" max="20000" step="100" />
+            </div>
+          </div>
+
+          <div class="glass panel">
+            <h4>浏览器接管</h4>
+            <p class="tip">开启后本机会监听一个本地端口，浏览器扩展 / 书签脚本把链接推过来就能直接进队列。</p>
+            <div class="switch-row">
+              <span>启用本地接管服务</span>
+              <label class="switch"><input type="checkbox" id="set-bridge" /><i></i></label>
+            </div>
+            <div class="field">
+              <label>监听端口</label>
+              <div class="input-btn">
+                <input id="set-port" type="number" min="1024" max="65535" />
+                <button class="btn btn-ghost sm" id="btn-bridge-restart">重启服务</button>
+              </div>
+            </div>
+            <div class="bridge-status" id="bridge-status">未启动</div>
+            <div class="code-hint">GET http://127.0.0.1:<span id="bridge-port-hint">17800</span>/add?url=&lt;编码后的地址&gt;</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="dot-live"></span>
+    <span id="status-text">就绪</span>
+    <div class="grow"></div>
+    <span id="status-bridge">接管服务：检测中…</span>
+  </footer>
+</div>
+
+<!-- 新建下载弹窗 -->
+<div class="modal-backdrop hidden" id="modal-add">
+  <div class="modal glass">
+    <div class="modal-head">
+      <h3>新建下载</h3>
+      <button class="tb-btn" id="modal-close">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>下载链接（每行一个，可批量）</label>
+        <textarea id="add-urls" rows="4" placeholder="https://example.com/file.zip&#10;ftp://ftp.example.com/pub/file.iso" spellcheck="false"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field grow">
+          <label>保存目录</label>
+          <div class="input-btn">
+            <input id="add-dir" type="text" spellcheck="false" />
+            <button class="btn btn-ghost sm" id="add-pick">选择</button>
+          </div>
+        </div>
+        <div class="field" style="width:120px">
+          <label>分片数</label>
+          <input id="add-segments" type="number" min="1" max="32" value="8" />
+        </div>
+      </div>
+      <div class="modal-tip">支持 HTTP / HTTPS / FTP。服务器支持 Range 时自动多线程切片，不支持则单流下载。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="add-cancel">取消</button>
+      <button class="btn btn-primary" id="add-confirm">开始下载</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

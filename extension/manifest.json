@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "MDM 接管助手",
+  "version": "0.1.0",
+  "description": "把浏览器的下载交给本机 MDM 多线程下载器",
+  "permissions": ["downloads", "contextMenus", "storage", "activeTab", "scripting"],
+  "host_permissions": ["<all_urls>", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "MDM" },
+  "icons": {
+    "128": "icon.png"
+  }
+}
